@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+grid-data/
+*.jsonl.zst
