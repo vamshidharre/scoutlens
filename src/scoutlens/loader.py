@@ -35,6 +35,7 @@ def _to_round(row: dict) -> Round:
     won = _pick(row, "won", False)
     if isinstance(won, str):
         won = won.strip().lower() in {"true", "1", "yes", "won"}
+    contact = _pick(row, "first_contact_s")
     return Round(
         match_id=str(_pick(row, "match_id", "match")),
         round_number=int(_pick(row, "round_number", 0)),
@@ -42,7 +43,7 @@ def _to_round(row: dict) -> Round:
         team=str(_pick(row, "team", "Opponent")),
         side=str(_pick(row, "side", "attack")).lower(),
         site=str(_pick(row, "site", "A")),
-        first_contact_s=float(_pick(row, "first_contact_s", 0.0)),
+        first_contact_s=float(contact) if contact is not None else None,
         utility_used=tuple(utility),
         operator_kills=int(_pick(row, "operator_kills", 0)),
         won=bool(won),

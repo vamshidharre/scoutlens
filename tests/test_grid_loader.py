@@ -12,6 +12,21 @@ def _envelope(occurred, events):
     return {"seriesId": "99", "occurredAt": occurred, "events": events}
 
 
+def test_grid_loader_distinguishes_missing_contact_from_zero(tmp_path):
+    start = {"type": "game-started-round", "actor": {"state": {"teams": [{"id": "1"}]}}}
+    kill = {"type": "player-killed-player"}
+    lines = [
+        _envelope("2025-01-01T00:00:00Z", [start]),
+        _envelope(None, [kill]),
+        _envelope("2025-01-01T00:01:00Z", [start, kill]),
+        _envelope("2025-01-01T00:01:10Z", [kill]),
+    ]
+    path = tmp_path / "events_99_grid.jsonl"
+    path.write_text("\n".join(map(json.dumps, lines)), encoding="utf-8")
+    rounds, _ = load_grid_series(path)
+    assert [r.first_contact_s for r in rounds] == [None, 0.0]
+
+
 def test_grid_loader_parses_rounds_and_utility():
     lines = [
         _envelope("2025-01-01T00:00:00Z", [{
