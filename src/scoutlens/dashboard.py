@@ -4,6 +4,8 @@ import html
 
 from .analysis import cluster_patterns, flag_anomalies, operator_profile, utility_usage
 from .models import Round
+from .sample_data import generate_utility_events
+from .utility_map import UtilityEvent, render_heatmap_svg
 
 _CSS = """
 body{font-family:system-ui,sans-serif;margin:2rem;background:#0f1420;color:#e8ecf4}
@@ -13,7 +15,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:.4rem .6rem;text-align:l
 """
 
 
-def render_dashboard(rounds: list[Round]) -> str:
+def render_dashboard(rounds: list[Round], utility_events: list[UtilityEvent] | None = None) -> str:
     """Self-contained HTML dashboard — no server, no cost, opens in any browser."""
     patterns = cluster_patterns(rounds)[:8]
     anomalies = flag_anomalies(rounds)[:8]
@@ -36,6 +38,8 @@ def render_dashboard(rounds: list[Round]) -> str:
         for a in anomalies
     )
     utility_text = ", ".join(f"{html.escape(n)} x{c}" for n, c in utility)
+    events = utility_events if utility_events is not None else generate_utility_events()
+    heatmaps = "".join(render_heatmap_svg(events, m) for m in sorted(operators))
 
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -49,6 +53,7 @@ pattern-breaking rounds, each linked to evidence round IDs.</p>
 <div class="card"><h2>Operator tendencies</h2>
 <table><tr><th>Map</th><th>Operator rounds</th><th>Kills</th><th>Win rate</th></tr>{operator_rows}</table></div>
 <div class="card"><h2>Most-used utility</h2><p>{utility_text}</p></div>
+<div class="card"><h2>Utility placement heatmaps</h2>{heatmaps}</div>
 <div class="card"><h2>Anomalous rounds</h2>
 <table><tr><th>Round</th><th>Why it stands out</th></tr>{anomaly_rows}</table></div>
 </body></html>
