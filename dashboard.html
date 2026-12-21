@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ScoutLens — VALORANT scouting report</title><style>
+body{font-family:system-ui,sans-serif;margin:2rem;background:#0f1420;color:#e8ecf4}
+h1{color:#ff4655}.card{background:#1a2132;border-radius:12px;padding:1rem 1.25rem;margin:1rem 0}
+table{border-collapse:collapse;width:100%}td,th{padding:.4rem .6rem;text-align:left;border-bottom:1px solid #2a3350}
+.ev{color:#8ab4ff;font-family:monospace;font-size:.85em}
+</style></head>
+<body>
+<h1>ScoutLens</h1>
+<p>VALORANT tactical scouting: recurring patterns, operator tendencies and
+pattern-breaking rounds, each linked to evidence round IDs.</p>
+<div class="card"><h2>Recurring patterns</h2>
+<table><tr><th>Pattern</th><th>Win rate</th><th>Evidence</th></tr><tr><td>On Ascent (attack), Opponent hit A opening with smoke in 20 rounds.</td><td>50%</td><td class='ev'>sample-match-1#r1, sample-match-1#r2, sample-match-1#r3, sample-match-1#r4, sample-match-1#r5, sample-match-1#r6</td></tr><tr><td>On Haven (attack), Opponent hit B opening with flash in 4 rounds.</td><td>50%</td><td class='ev'>sample-match-3#r7, sample-match-3#r10, sample-match-6#r1, sample-match-6#r12</td></tr><tr><td>On Lotus (attack), Opponent hit A opening with molly in 4 rounds.</td><td>75%</td><td class='ev'>sample-match-2#r5, sample-match-5#r2, sample-match-5#r4, sample-match-5#r7</td></tr><tr><td>On Lotus (attack), Opponent hit A opening with smoke in 4 rounds.</td><td>25%</td><td class='ev'>sample-match-2#r9, sample-match-5#r1, sample-match-5#r8, sample-match-5#r11</td></tr><tr><td>On Lotus (attack), Opponent hit C opening with molly in 4 rounds.</td><td>50%</td><td class='ev'>sample-match-2#r7, sample-match-2#r8, sample-match-5#r3, sample-match-5#r10</td></tr><tr><td>On Lotus (defence), Opponent hit B opening with recon in 4 rounds.</td><td>50%</td><td class='ev'>sample-match-2#r22, sample-match-2#r24, sample-match-5#r16, sample-match-5#r17</td></tr><tr><td>On Ascent (defence), Opponent hit A opening with flash in 3 rounds.</td><td>67%</td><td class='ev'>sample-match-1#r14, sample-match-1#r17, sample-match-4#r20</td></tr><tr><td>On Ascent (defence), Opponent hit B opening with recon in 3 rounds.</td><td>67%</td><td class='ev'>sample-match-4#r13, sample-match-4#r15, sample-match-4#r18</td></tr></table></div>
+<div class="card"><h2>Operator tendencies</h2>
+<table><tr><th>Map</th><th>Operator rounds</th><th>Kills</th><th>Win rate</th></tr><tr><td>Ascent</td><td>11/48</td><td>11</td><td>36%</td></tr><tr><td>Haven</td><td>10/48</td><td>10</td><td>70%</td></tr><tr><td>Lotus</td><td>8/48</td><td>8</td><td>75%</td></tr></table></div>
+<div class="card"><h2>Most-used utility</h2><p>smoke x72, flash x58, molly x57, recon x48, wall x38</p></div>
+<div class="card"><h2>Anomalous rounds</h2>
+<table><tr><th>Round</th><th>Why it stands out</th></tr><tr><td class='ev'>sample-match-3#r9</td><td>First contact at 84s is much later than the 38s average (z=+4.7).</td></tr><tr><td class='ev'>sample-match-1#r20</td><td>First contact at 62s is much later than the 38s average (z=+2.5).</td></tr><tr><td class='ev'>sample-match-6#r2</td><td>First contact at 16s is much earlier than the 38s average (z=-2.3).</td></tr><tr><td class='ev'>sample-match-5#r1</td><td>First contact at 58s is much later than the 38s average (z=+2.1).</td></tr><tr><td class='ev'>sample-match-4#r12</td><td>First contact at 58s is much later than the 38s average (z=+2.0).</td></tr><tr><td class='ev'>sample-match-2#r16</td><td>First contact at 18s is much earlier than the 38s average (z=-2.0).</td></tr></table></div>
+</body></html>
