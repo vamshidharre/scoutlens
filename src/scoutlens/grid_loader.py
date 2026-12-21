@@ -105,7 +105,7 @@ def load_grid_series(path: str | Path, scout_team_id: str | None = None):
                     "team_ids": team_ids,
                     "sides": sides,
                     "site": "mid",
-                    "first_contact_s": 0.0,
+                    "first_contact_s": None,
                     "utility": {},
                     "operator_kills": {},
                 }
@@ -134,7 +134,7 @@ def load_grid_series(path: str | Path, scout_team_id: str | None = None):
                     )
 
             elif current is not None and etype == "player-killed-player":
-                if current["first_contact_s"] == 0.0 and occurred and round_started_at:
+                if current["first_contact_s"] is None and occurred and round_started_at:
                     current["first_contact_s"] = max(
                         0.0, (_parse_time(occurred) - round_started_at).total_seconds()
                     )

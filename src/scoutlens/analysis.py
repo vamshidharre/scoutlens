@@ -8,22 +8,21 @@ from .models import Anomaly, Pattern, Round
 
 def cluster_patterns(rounds: list[Round], min_rounds: int = 3) -> list[Pattern]:
     """Group rounds into recurring patterns by (map, side, site, opening utility)."""
-    groups: dict[str, list[Round]] = defaultdict(list)
+    groups: dict[tuple[str, str, str, str, str], list[Round]] = defaultdict(list)
     for r in rounds:
         opening = r.utility_used[0] if r.utility_used else "no-utility"
-        key = f"{r.map_name}|{r.side}|{r.site}|{opening}"
-        groups[key].append(r)
+        groups[(r.map_name, r.side, r.site, opening, r.team)].append(r)
 
     patterns: list[Pattern] = []
-    for key, members in groups.items():
+    for (map_name, side, site, opening, team), members in groups.items():
         if len(members) < min_rounds:
             continue
-        map_name, side, site, opening = key.split("|")
+        key = f"{map_name}|{side}|{site}|{opening}|{team}"
         patterns.append(
             Pattern(
                 key=key,
                 description=(
-                    f"On {map_name} ({side}), {members[0].team} hit {site} "
+                    f"On {map_name} ({side}), {team} hit {site} "
                     f"opening with {opening} in {len(members)} rounds."
                 ),
                 rounds=sorted(members, key=lambda r: (r.match_id, r.round_number)),
@@ -52,27 +51,33 @@ def operator_profile(rounds: list[Round]) -> dict[str, dict[str, float]]:
 
 
 def flag_anomalies(rounds: list[Round], z_threshold: float = 2.0) -> list[Anomaly]:
-    """Flag rounds whose first-contact timing breaks the team's pattern."""
-    if len(rounds) < 5:
-        return []
-    timings = [r.first_contact_s for r in rounds]
-    mean = statistics.mean(timings)
-    stdev = statistics.pstdev(timings) or 1.0
-    anomalies: list[Anomaly] = []
+    """Flag rounds whose first-contact timing breaks their own team's pattern."""
+    by_team: dict[str, list[Round]] = defaultdict(list)
     for r in rounds:
-        z = (r.first_contact_s - mean) / stdev
-        if abs(z) >= z_threshold:
-            direction = "much later" if z > 0 else "much earlier"
-            anomalies.append(
-                Anomaly(
-                    round_=r,
-                    reason=(
-                        f"First contact at {r.first_contact_s:.0f}s is {direction} "
-                        f"than the {mean:.0f}s average (z={z:+.1f})."
-                    ),
-                    score=abs(z),
+        if r.first_contact_s is not None:
+            by_team[r.team].append(r)
+    anomalies: list[Anomaly] = []
+    for members in by_team.values():
+        if len(members) < 5:
+            continue
+        timings = [r.first_contact_s for r in members if r.first_contact_s is not None]
+        mean = statistics.mean(timings)
+        stdev = statistics.pstdev(timings) or 1.0
+        for r in members:
+            assert r.first_contact_s is not None
+            z = (r.first_contact_s - mean) / stdev
+            if abs(z) >= z_threshold:
+                direction = "much later" if z > 0 else "much earlier"
+                anomalies.append(
+                    Anomaly(
+                        round_=r,
+                        reason=(
+                            f"First contact at {r.first_contact_s:.0f}s is {direction} "
+                            f"than the {mean:.0f}s average (z={z:+.1f})."
+                        ),
+                        score=abs(z),
+                    )
                 )
-            )
     return sorted(anomalies, key=lambda a: -a.score)
 
 

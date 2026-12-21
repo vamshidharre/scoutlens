@@ -13,7 +13,7 @@ class Round:
     team: str
     side: str  # "attack" | "defence"
     site: str  # "A" | "B" | "C" | "mid"
-    first_contact_s: float
+    first_contact_s: float | None  # None = no timed kill recorded
     utility_used: tuple[str, ...] = ()
     operator_kills: int = 0
     won: bool = False
