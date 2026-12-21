@@ -16,9 +16,28 @@ python -m pytest tests -q          # verification gates
 PYTHONPATH=src python -m scoutlens # print a coach report on sample data
 ```
 
-Sample data is deterministic and bundled, so judges can run everything
-offline. A GRID export loader maps real match data onto the same
-`Round` contract in `src/scoutlens/models.py`.
+**Synthetic demo:** The command above, the public dashboard and the demo
+video use the same deterministic synthetic sample. Judges can reproduce
+the examples offline. They do not describe Cloud9 or any real opponent.
+
+**Real GRID findings:** The Cloud9 findings come from a separate local run
+on official GRID match data. The loader maps those events to the same
+`Round` model, but the raw match data is not distributed with ScoutLens.
+
+## Junie review and regression tests
+
+The [PyCharm review with Junie](AI_WORKFLOW_STORY.md) led to three fixes:
+
+- `cluster_patterns` groups by map, side, site, opening utility and team.
+  Two Alpha rounds and one Beta round cannot form a three-round pattern.
+- `flag_anomalies` calculates the mean and standard deviation separately
+  for each team with at least five timed rounds, then ranks all flags by score.
+- When GRID records no timed kill, `first_contact_s` stays `None`. Missing
+  timings count toward neither the minimum nor the baseline. A genuine
+  zero-second contact still counts.
+
+**All 14 tests pass**, including three regression tests in
+`tests/test_analysis.py` and `tests/test_grid_loader.py` covering these cases.
 
 ## Layout
 

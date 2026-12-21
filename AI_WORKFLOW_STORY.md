@@ -24,8 +24,35 @@ workflow had to be fast, verifiable and free to run.
    €0, with an LLM wording layer planned — but the evidence IDs stay
    fixed either way, so a coach can always check a claim in the VOD.
 
-## Result
+## What Junie caught in PyCharm
 
-A working VALORANT scouting copilot: recurring patterns, operator
-tendencies, utility-placement heatmaps and pattern-breaking rounds,
-runnable offline in seconds, with 10 passing tests.
+I asked Junie to review `src/scoutlens/analysis.py` for correctness before
+changing any files. The most revealing example was a pattern that neither
+team had actually repeated three times. I turned the review into three
+regression tests:
+
+1. **Who ran the opening?** `cluster_patterns` ignored team identity.
+   With two identical openings from Alpha and one from Beta, the old code
+   credited Alpha with all three. The test now expects no pattern at the
+   default threshold. At two rounds, only Alpha qualifies, with only its
+   own evidence IDs. The grouping tuple and `Pattern.key` both put team last.
+2. **Unusual for whom?** `flag_anomalies` compared teams with different
+   tempos against one average. It now calculates each team's mean and
+   standard deviation from at least five timed rounds. The test checks that
+   Alpha's early contact and Beta's late contact rank by score, while Gamma's
+   four timed rounds and one missing timing do not qualify.
+3. **Missing or immediate?** The GRID loader used `0.0` for both. It now
+   leaves `first_contact_s` as `None` when no timed kill is recorded, so
+   scoring skips that round. The loader test also checks that a later kill
+   cannot overwrite a genuine zero-second first contact.
+
+All three tests failed before the fixes. After the fixes,
+`python -m pytest tests -q` reported **14 passed**.
+
+## What the demo shows
+
+The public dashboard and video use bundled synthetic rounds. The video
+shows the original grouping bug; the fix above came after recording.
+The Cloud9 scouting findings come from a separate local analysis of real
+GRID matches. The raw GRID data is not included in the repository, and
+the synthetic examples are not evidence of Cloud9's tactics.
