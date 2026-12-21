@@ -32,3 +32,12 @@ def test_report_contains_evidence_links():
     report = coach_report(generate_sample_rounds())
     assert "Evidence:" in report
     assert "sample-match-" in report
+
+
+def test_patterns_do_not_merge_teams():
+    from scoutlens.models import Round
+    rounds = [
+        Round("m1", i, "Ascent", team, "attack", "A", 30.0, ("smoke",), 0, True)
+        for i, team in enumerate(["Alpha", "Alpha", "Beta"], start=1)
+    ]
+    assert cluster_patterns(rounds) == []
